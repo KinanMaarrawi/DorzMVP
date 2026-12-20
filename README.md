@@ -1,55 +1,53 @@
-# Dorz Book a Ride MVP
+# Dorz ride booking prototype
 
-This is the MVP (Minimum Viable Product) for a Ride Booking feature to be added into the Dorz App.
+An Android prototype of a ride-booking feature for the Dorz app. I built it during my first internship. It fetches real ride options and prices from the Yango API, and the booking, payment and tracking steps are simulated.
 
-This implementation focuses on integrating the **Yango** ride-hailing service as a proof-of-concept.
+<!-- TODO(Kinan): one line on what Dorz is, if you're happy to say. -->
 
-## 1. Core Functionality
+<!-- TODO(Kinan): add 3-4 phone screenshots (home, map picker, ride options with prices, tracking) as docs/*.png and uncomment the table below. -->
+<!--
+| Pick a location | Ride options | Tracking |
+| :---: | :---: | :---: |
+| ![](docs/pick-location.png) | ![](docs/ride-options.png) | ![](docs/tracking.png) |
+-->
 
-The application allows a user to:
-*   Select a starting point and a destination for a ride.
-*   Fetch available ride options (e.g., Economy, Business) and their estimated prices from the Yango API.
-*   Proceed through a simulated payment and booking flow.
-*   View a history of their past and ongoing rides.
-*   Save and manage frequently used addresses (e.g., Home, Work).
+**Status:** prototype. The feature was not shipped in the Dorz app.
 
-## 2. Features
+## What it does
 
-*   **Dynamic Location Selection**: Users can select ride locations in three ways:
-    *   **Interactive Map**: Tapping on the map to choose precise coordinates.
-    *   **Place Search**: Using Google Places API for location search and autocomplete.
-    *   **Saved Addresses**: Quickly selecting from a list of pre-saved locations.
-*   **Clipboard Pasting**: Users can paste a Google Maps link directly into the app to set a start or destination point. The app parses the URL to extract the coordinates.
-*   **Real-time Ride Options**: Fetches live data from the Yango API to display available ride classes, estimated prices, and wait times.
-*   **Simulated Booking Flow**: Includes a payment screen (with mock card validation) and a ride confirmation screen to demonstrate a complete user journey.
-*   **Simulated Ride Tracking**: A map-based screen that shows the route and simulates the driver's vehicle moving from the start point to the destination.
-*   **Persistent Data**:
-    *   **Ride History**: All booked rides are saved to a local Room database, separated into "Ongoing" and "Previous" rides.
-    *   **Saved Addresses**: User-named addresses are stored locally for quick access.
+- **Choose start and destination** by tapping the map, searching with Google Places autocomplete, picking a saved address, or pasting a Google Maps link (the app reads the coordinates from the URL).
+- **Shows live ride options** (classes, estimated prices and wait times) from Yango's `taxi_info` endpoint.
+- **Simulated booking flow:** a payment screen with cash or card (card fields are validated, nothing is charged), a confirmation screen, and a tracking screen that animates a car along the real driving route from the Google Directions API.
+- **Stores ride history and saved addresses** on the device with Room.
 
-## 3. Limitations & Technical Notes
+## Why booking is simulated
 
-*   **API Provider**: This MVP exclusively integrates the **Yango API**. Integration with other providers like Uber or Careem was not possible, as they did not respond to access requests. Bolt's API is also not publicly available.
-*   **Simulated Booking**: The "Confirm Ride" functionality is a simulation. As per Yandex/Yango API documentation, third-party apps are not permitted to book a ride directly. The intended behavior is for the button to redirect the user to the official Yango app with the route pre-filled. However, to demonstrate a full-featured flow for this MVP, I implemented a complete, self-contained (but non-functional) booking, payment, and tracking experience within the Dorz app.
-*   **Static Driver/Car Info**: The driver information (name, car model) and ETA on the tracking screen are hardcoded for demonstration purposes.
+Yango's API gives price and route information, but it doesn't let third-party apps book rides. The intended production behaviour was to open the Yango app with the route already filled in. For the prototype I built the whole flow inside the app instead, to show the full user journey. The driver details on the tracking screen are hardcoded.
 
-## 4. How to Use (User Flow)
+I also asked Uber and Careem for API access but got no reply, and Bolt's API isn't public, so Yango is the only provider.
 
-1.  **Launch the App**: The user is presented with the home screen.
-2.  **Start a Booking**: From the home screen, tap "Instant Ride".
-3.  **Set Locations**:
-    *   Tap on the "Select starting point" or "Select destination" fields.
-    *   On the map screen, either search for a location or tap on the map.
-    *   Alternatively, use the "Use Saved Address" button to select a pre-saved place.
-    *   Another option is to copy a Google Maps link and use the "Paste" icon on the booking screen.
-4.  **View Ride Options**: Once both start and destination are set, the app automatically fetches and displays a list of available Yango rides with their prices.
-5.  **Select a Ride**: Tap on a desired ride option (e.g., "Economy").
-6.  **Confirm and Pay**:
-    *   The app navigates to the payment screen, showing a summary of the ride.
-    *   The user can select a mock payment method (e.g., Cash or Card). The card form includes basic input validation.
-    *   Tap "Confirm Ride".
-7.  **Ride Confirmed**: The user sees a confirmation screen. From here, they can either:
-    *   Tap **"Track Your Ride"** to view the simulated map tracking screen.
-    *   Tap **"Back to Home"** to return to the main menu.
-8.  **View History**: From the home screen, navigate to "Your Rides" to see a list of ongoing and completed rides.
+## Tech stack
 
+Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModels, Room, Retrofit with Gson, Google Maps Compose, Places SDK, Google Maps Directions API. Min SDK 26.
+
+## Running it
+
+1. Open the project in Android Studio.
+2. Create `app/secrets.properties` (it's git-ignored) with your own keys:
+
+   ```properties
+   # Google key needs Maps SDK for Android, Places API and Directions API enabled
+   MAPS_API_KEY=your-google-maps-key
+   YANGO_API_KEY=your-yango-key
+   YANGO_CLID=your-yango-client-id
+   ```
+
+3. Run the `app` configuration on an emulator or device.
+
+Ride options need the Yango key and client ID; the maps, search and route need the Google key.
+
+<!-- TODO(Kinan): optional "What I'd do differently now" section. A few honest lines on what you learned here (it was your first real application feature) are worth more to a reviewer than a longer feature list. -->
+
+## Licence
+
+No licence. This code was written during an internship.
